@@ -71,7 +71,7 @@ unraid-status-dashboard/
 ├── cache.py                ← TTLCache with thread-safe get()
 ├── collectors/
 │   ├── __init__.py
-│   ├── system.py           ← Glances REST API v4
+│   ├── system.py           ← Glances REST API v5
 │   ├── media.py            ← Tautulli + qBittorrent + Overseerr + Radarr + Sonarr
 │   ├── ups.py              ← Home Assistant REST API (NUT entities)
 │   ├── network.py          ← UniFi UDM SE API (API key auth)
@@ -409,6 +409,8 @@ Container joins `docker-media-network` (172.18.0.0/16). Can reach other containe
 - **UniFi MFA** — API key auth bypasses MFA. Session-based login (`/api/auth/login`) triggers MFA emails
 - **qBittorrent via gluetun** — WebUI is exposed on gluetun's port 8080, not qBit's own container. From docker-media-network use `http://gluetun:8080`, from outside Docker use `192.168.1.200:8080`
 - **Glances disk temps** — Glances may not report individual HDD temps. Only sensors it detects via `psutil`/`lm-sensors` appear. Current setup shows NVMe + CPU temps
+- **Glances 5 bind address** — Glances 5.0.0 binds the web server to `127.0.0.1` inside its container, where `-w` alone used to imply `0.0.0.0`. The published Docker port then listens on the host but nothing answers behind it, and the container healthcheck still passes because it probes loopback. The glances container needs `GLANCES_OPT=-w -B 0.0.0.0`
+- **Glances 5 API shape** — Glances 5 serves `/api/5/` and returns 404 on `/api/4/`. Its list plugins (`fs`, `diskio`, `sensors`) now return `{"data": [...]}` instead of a bare array, so `_rows()` unwraps them. The flat plugins (`cpu`, `mem`, `load`) kept their v4 key names
 - **Tautulli bandwidth** — reported in kbps by the API, divided by 1000 for Mbps display
 - **HA entity names** — depend on NUT integration config. If renamed in HA, update the `ENTITIES` list in `collectors/ups.py`
 - **Unraid GraphQL** — requires the Unraid Connect plugin. If `UNRAID_API_URL` / `UNRAID_API_KEY` are not set, the Unraid card is hidden gracefully. Self-signed cert: `verify=False`

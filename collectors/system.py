@@ -29,12 +29,12 @@ TEMP_LABELS = {
 def collect():
     base = Config.GLANCES_URL
 
-    cpu = _get(f"{base}/api/4/cpu")
-    mem = _get(f"{base}/api/4/mem")
-    fs = _get(f"{base}/api/4/fs")
-    diskio = _get(f"{base}/api/4/diskio")
-    sensors = _get(f"{base}/api/4/sensors")
-    load = _get(f"{base}/api/4/load")
+    cpu = _get(f"{base}/api/5/cpu")
+    mem = _get(f"{base}/api/5/mem")
+    fs = _rows(_get(f"{base}/api/5/fs"))
+    diskio = _rows(_get(f"{base}/api/5/diskio"))
+    sensors = _rows(_get(f"{base}/api/5/sensors"))
+    load = _get(f"{base}/api/5/load")
 
     cpu_percent = cpu.get("total", 0) if cpu else None
 
@@ -116,3 +116,10 @@ def _get(url):
         return r.json()
     except Exception:
         return None
+
+
+def _rows(payload):
+    """Glances 5 wraps list plugins as {"data": [...]}; v4 returned a bare list."""
+    if isinstance(payload, dict):
+        return payload.get("data", [])
+    return payload or []
