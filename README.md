@@ -92,7 +92,7 @@ The GraphQL API's `parityCheckStatus` field can be unreliable for in-progress ch
 ```
 Flask backend (Python 3.12 + Gunicorn)
 ├── collectors/        One per data source, each exports collect() -> dict
-│   ├── system.py      Glances REST API v4 (CPU, RAM, disks, temps, I/O)
+│   ├── system.py      Glances REST API v5 (CPU, RAM, disks, temps, I/O)
 │   ├── unraid.py      Unraid GraphQL API (array, parity, docker, disk detail)
 │   ├── media.py       Tautulli + qBittorrent + Overseerr + Radarr + Sonarr
 │   ├── ups.py         Home Assistant REST API (NUT entities)
